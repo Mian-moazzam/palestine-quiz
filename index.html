@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Palestine Awareness Quiz</title>
+<script>
+// Runs before anything renders, so the jump to the form is immediate.
+(function () {
+  var FORMS = [
+    "https://docs.google.com/forms/d/e/1FAIpQLSdWI3XTNyV1bZx33Rod2IShZFz-mODSMPx_RAjRq06w03SvVQ/viewform",
+    "https://docs.google.com/forms/d/e/1FAIpQLSfXNs-M4fEAy-ZN0J2fIvZEQcFM3zNIPCA8FYCucFIaXgVbIw/viewform",
+    "https://docs.google.com/forms/d/e/1FAIpQLSfZ70AyVcTUuoDS8QOtPYX8KpdHQjjtS7HoHedN0dERePr2Gw/viewform",
+    "https://docs.google.com/forms/d/e/1FAIpQLSfjFeRFzX0737VGnS7IJQqcVbs5MwoCxaKLjxunOTTLFVpTjQ/viewform",
+    "https://docs.google.com/forms/d/e/1FAIpQLSfDNNeZxdDfArHeSpWD4xMkpaHt3JvW9ol7W9pw2BMVwuWYrQ/viewform"
+  ];
+  var KEY_FORM = "pq_form", KEY_DONE = "pq_done";
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  // Team testing only: ?reset=stall2026 clears this phone so it can be tested again.
+  if (/[?&]reset=stall2026(&|$)/.test(location.search)) {
+    try { localStorage.removeItem(KEY_FORM); localStorage.removeItem(KEY_DONE); } catch (e) {}
+    window.__view = "reset";
+    return;
+  }
+  // This phone already claimed a gift.
+  if (get(KEY_DONE)) { window.__view = "done"; return; }
+
+  // Same phone always gets the same form.
+  var i = parseInt(get(KEY_FORM), 10);
+  if (!(i >= 0 && i < FORMS.length)) {
+    i = Math.floor(Math.random() * FORMS.length);
+    set(KEY_FORM, String(i));
+  }
+  window.__form = FORMS[i];
+  location.replace(FORMS[i]);
+})();
+</script>
+<style>
+  html, body { margin: 0; background: #fff; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1c1c1c; }
+  .wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+  .card { max-width: 420px; width: 100%; text-align: center; border-radius: 18px; padding: 32px 24px; background: #fff;
+          box-shadow: 0 4px 24px rgba(0,0,0,.08); border-top: 8px solid #149954; }
+  .flag { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin: 0 auto 20px; width: 96px; }
+  .flag span { flex: 1; } .b { background: #000; } .w { background: #e6e6e6; } .g { background: #149954; } .r { background: #e4312b; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  p { margin: 6px 0; font-size: 17px; line-height: 1.5; color: #444; }
+  .ur { direction: rtl; font-size: 19px; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", system-ui, sans-serif; line-height: 2; }
+  .big { font-size: 56px; margin-bottom: 8px; }
+  a { color: #149954; font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="done" hidden>
+    <div class="card">
+      <div class="flag"><span class="b"></span><span class="w"></span><span class="g"></span><span class="r"></span></div>
+      <div class="big">💚</div>
+      <h1>You've already done the quiz!</h1>
+      <p>Thank you for taking part and learning about Palestine.</p>
+      <p class="ur">آپ یہ کوئز پہلے ہی مکمل کر چکے ہیں۔ حصہ لینے کا شکریہ!</p>
+    </div>
+  </div>
+
+  <div class="wrap" id="reset" hidden>
+    <div class="card">
+      <div class="big">🔄</div>
+      <h1>Phone reset</h1>
+      <p>This phone can now take the quiz again (for testing).</p>
+      <p><a href="./">Open the quiz</a></p>
+    </div>
+  </div>
+
+  <div class="wrap" id="going" hidden>
+    <div class="card">
+      <p>Opening the quiz…</p>
+      <p><a id="manual" href="#">Tap here if it doesn't open</a></p>
+    </div>
+  </div>
+
+  <noscript><p style="text-align:center;padding:40px">Please turn on JavaScript to open the quiz.</p></noscript>
+
+  <script>
+    if (window.__view) {
+      document.getElementById(window.__view).hidden = false;
+    } else if (window.__form) {
+      // Only shown if the jump to the form is slow or blocked.
+      setTimeout(function () {
+        document.getElementById("manual").href = window.__form;
+        document.getElementById("going").hidden = false;
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
