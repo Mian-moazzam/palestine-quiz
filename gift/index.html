@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prize Pass – Palestine Awareness Quiz</title>
+<style>
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #0f1411; color: #fff;
+         min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+  .pass { width: 100%; max-width: 420px; border-radius: 22px; overflow: hidden; background: #fff; color: #1c1c1c;
+          box-shadow: 0 10px 40px rgba(0,0,0,.4); text-align: center; }
+  .flag { display: flex; height: 10px; } .flag span { flex: 1; }
+  .b { background: #000; } .w { background: #f2f2f2; } .g { background: #149954; } .r { background: #e4312b; }
+  .body { padding: 26px 22px 28px; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; letter-spacing: .06em;
+            text-transform: uppercase; padding: 8px 14px; border-radius: 999px; background: #e7f6ee; color: #0d7a42; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #149954; animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.8); opacity: .35; } }
+  h1 { font-size: 30px; margin: 18px 0 4px; }
+  .gift { font-size: 64px; margin-top: 10px; display: inline-block; animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+  p { margin: 6px 0; font-size: 17px; line-height: 1.45; color: #444; }
+  .ur { direction: rtl; font-size: 20px; line-height: 2; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", system-ui, sans-serif; }
+  .clock { font-variant-numeric: tabular-nums; font-size: 44px; font-weight: 800; margin: 18px 0 2px; letter-spacing: .02em; }
+  .date { font-size: 15px; color: #666; }
+  .meta { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #ccc; font-size: 14px; color: #666; }
+  .used .status { background: #f1f1f1; color: #777; } .used .dot { background: #999; animation: none; }
+  .used .gift { animation: none; filter: grayscale(1); opacity: .6; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="pass" id="pass">
+    <div class="flag"><span class="b"></span><span class="w"></span><span class="g"></span><span class="r"></span></div>
+    <div class="body">
+      <span class="status"><span class="dot"></span><span id="statusText">Valid prize pass</span></span>
+
+      <div id="valid">
+        <div class="gift">🎁</div>
+        <h1>Well done!</h1>
+        <p>Show this screen to our team to collect your gift.</p>
+        <p class="ur">اپنا تحفہ لینے کے لیے یہ اسکرین ہماری ٹیم کو دکھائیں۔</p>
+      </div>
+
+      <div id="used" hidden>
+        <div class="gift">🎁</div>
+        <h1>Gift already claimed</h1>
+        <p>This phone has already collected a gift. Thank you for taking part!</p>
+        <p class="ur">اس فون سے تحفہ پہلے ہی لیا جا چکا ہے۔ حصہ لینے کا شکریہ!</p>
+      </div>
+
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date" id="date"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var KEY_DONE = "pq_done";
+  var VALID_MS = 10 * 60 * 1000; // pass stays valid for 10 minutes after it is first opened
+  var now = Date.now();
+  var issued = null;
+  try { issued = parseInt(localStorage.getItem(KEY_DONE), 10); } catch (e) {}
+  if (!(issued > 0)) {
+    issued = now;
+    try { localStorage.setItem(KEY_DONE, String(issued)); } catch (e) {}
+  }
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function hms(d) { var h = d.getHours() % 12 || 12; return h + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()) + (d.getHours() >= 12 ? " PM" : " AM"); }
+  function hm(d) {
+    var h = d.getHours(), ap = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return h + ":" + pad(d.getMinutes()) + " " + ap;
+  }
+
+  var issuedAt = new Date(issued);
+  var dateEl = document.getElementById("date");
+  dateEl.textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+  function tick() {
+    var t = new Date();
+    document.getElementById("clock").textContent = hms(t);
+    var left = issued + VALID_MS - t.getTime();
+    var meta = document.getElementById("meta");
+    if (left > 0) {
+      var m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+      meta.textContent = "Issued at " + hm(issuedAt) + " · valid for " + m + ":" + pad(s) + " more";
+    } else {
+      document.getElementById("pass").className = "pass used";
+      document.getElementById("statusText").textContent = "Already used";
+      document.getElementById("valid").hidden = true;
+      document.getElementById("used").hidden = false;
+      meta.textContent = "Issued at " + hm(issuedAt) + ", " + issuedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
